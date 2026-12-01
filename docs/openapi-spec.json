@@ -10373,6 +10373,10 @@
                       "nine-es34"
                     ],
                     "type": "string"
+                  },
+                  "serviceAccountMetricsAccess": {
+                    "description": "ServiceAccountMetricsAccess lets metrics queries without a nine.ch\nlogin, such as the ones of local Grafana users or Grafana service\naccount tokens, use the service account of the instance. It can read\nthe metrics of the whole organization if the instance is in the\ndefault project, otherwise those of its project. Users which are\nlogged in with nine.ch keep querying with their own permissions.\nRequires HighAvailability.",
+                    "type": "boolean"
                   }
                 },
                 "type": "object",
@@ -10384,6 +10388,10 @@
                   {
                     "message": "highAvailability is immutable after creation",
                     "rule": "(has(self.highAvailability) \u0026\u0026 self.highAvailability) == (has(oldSelf.highAvailability) \u0026\u0026 oldSelf.highAvailability)"
+                  },
+                  {
+                    "message": "serviceAccountMetricsAccess requires highAvailability",
+                    "rule": "!has(self.serviceAccountMetricsAccess) || !self.serviceAccountMetricsAccess || (has(self.highAvailability) \u0026\u0026 self.highAvailability)"
                   }
                 ]
               },

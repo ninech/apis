@@ -121,6 +121,7 @@ type GrafanaSpec struct {
 // GrafanaParameters are the configurable fields of a Grafana.
 // +kubebuilder:validation:XValidation:rule="self.location == oldSelf.location",message="Location is immutable and cannot be unset"
 // +kubebuilder:validation:XValidation:rule="(has(self.highAvailability) && self.highAvailability) == (has(oldSelf.highAvailability) && oldSelf.highAvailability)",message="highAvailability is immutable after creation"
+// +kubebuilder:validation:XValidation:rule="!has(self.serviceAccountMetricsAccess) || !self.serviceAccountMetricsAccess || (has(self.highAvailability) && self.highAvailability)",message="serviceAccountMetricsAccess requires highAvailability"
 type GrafanaParameters struct {
 	// Location specifies in which datacenter Grafana will be spawned.
 	//
@@ -150,6 +151,15 @@ type GrafanaParameters struct {
 	// creation.
 	// +optional
 	HighAvailability bool `json:"highAvailability,omitempty"`
+	// ServiceAccountMetricsAccess lets metrics queries without a nine.ch
+	// login, such as the ones of local Grafana users or Grafana service
+	// account tokens, use the service account of the instance. It can read
+	// the metrics of the whole organization if the instance is in the
+	// default project, otherwise those of its project. Users which are
+	// logged in with nine.ch keep querying with their own permissions.
+	// Requires HighAvailability.
+	// +optional
+	ServiceAccountMetricsAccess bool `json:"serviceAccountMetricsAccess,omitempty"`
 }
 
 // DataSourceSelection specifies parameters on how to select / search for DataSources.
