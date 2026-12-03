@@ -109,16 +109,6 @@ spec:
                     - nine-cz42
                     - nine-es34
                     type: string
-                  serviceAccountMetricsAccess:
-                    description: |-
-                      ServiceAccountMetricsAccess lets metrics queries without a nine.ch
-                      login, such as the ones of local Grafana users or Grafana service
-                      account tokens, use the service account of the instance. It can read
-                      the metrics of the whole organization if the instance is in the
-                      default project, otherwise those of its project. Users which are
-                      logged in with nine.ch keep querying with their own permissions.
-                      Requires HighAvailability.
-                    type: boolean
                 type: object
                 x-kubernetes-validations:
                 - message: Location is immutable and cannot be unset
@@ -126,9 +116,6 @@ spec:
                 - message: highAvailability is immutable after creation
                   rule: (has(self.highAvailability) && self.highAvailability) == (has(oldSelf.highAvailability)
                     && oldSelf.highAvailability)
-                - message: serviceAccountMetricsAccess requires highAvailability
-                  rule: '!has(self.serviceAccountMetricsAccess) || !self.serviceAccountMetricsAccess
-                    || (has(self.highAvailability) && self.highAvailability)'
               managementPolicies:
                 default:
                 - '*'
