@@ -125,6 +125,19 @@ const (
 	DeployJobProcessStatusUnknown DeployJobProcessStatus = "unknown"
 	DeployJobProcessReasonTimeout DeployJobProcessReason = "timeout"
 	DeployJobProcessReasonBackoff DeployJobProcessReason = "backoffLimitExceeded"
+	// ScheduledJobResultStatusSucceeded indicates that the scheduled job run
+	// has succeeded.
+	ScheduledJobResultStatusSucceeded ScheduledJobResultStatus = "succeeded"
+	// ScheduledJobResultStatusFailed indicates that the scheduled job run was
+	// unable to successfully complete within the configured amount of
+	// retries or its timeout.
+	ScheduledJobResultStatusFailed ScheduledJobResultStatus = "failed"
+	// ScheduledJobResultReasonTimeout indicates that the scheduled job run
+	// exceeded its timeout.
+	ScheduledJobResultReasonTimeout ScheduledJobResultReason = "timeout"
+	// ScheduledJobResultReasonBackoff indicates that the scheduled job run
+	// failed more often than its configured amount of retries.
+	ScheduledJobResultReasonBackoff ScheduledJobResultReason = "backoffLimitExceeded"
 )
 
 var (
@@ -1004,9 +1017,37 @@ type WorkerJobStatus struct {
 	ReplicaObservation []ReplicaObservation `json:"replicaObservation"`
 }
 type ScheduledJobStatus struct {
-	Name               string               `json:"name"`
+	Name string `json:"name"`
+	// ReplicaObservation describes the current run of the scheduled job.
 	ReplicaObservation []ReplicaObservation `json:"replicaObservation"`
+	// LastResult is the result of the last finished run of the scheduled
+	// job.
+	// +optional
+	LastResult *ScheduledJobResult `json:"lastResult,omitempty"`
 	// Error describes why the scheduled job could not be deployed.
 	// +optional
 	Error string `json:"error,omitempty"`
 }
+
+// ScheduledJobResult describes a finished run of a scheduled job.
+type ScheduledJobResult struct {
+	// Name of the job of the run.
+	Name string `json:"name"`
+	// Status indicates whether the run has succeeded or failed.
+	Status ScheduledJobResultStatus `json:"status"`
+	// Reason indicates the failure reason in case of a failure.
+	// +optional
+	Reason ScheduledJobResultReason `json:"reason,omitempty"`
+	// StartTime is the timestamp the run has started.
+	// +optional
+	StartTime *metav1.Time `json:"startTime,omitempty"`
+	// ExitTime is the timestamp the run has exited.
+	// +optional
+	ExitTime *metav1.Time `json:"exitTime,omitempty"`
+}
+
+// ScheduledJobResultStatus is the status of a finished scheduled job run.
+type ScheduledJobResultStatus string
+
+// ScheduledJobResultReason is the reason of a failed scheduled job run.
+type ScheduledJobResultReason string
