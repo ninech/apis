@@ -332,6 +332,18 @@ type Config struct {
 	// ScheduledJobs defines a list of ScheduledJob. See ScheduledJob definition for a
 	// description.
 	ScheduledJobs []ScheduledJob `json:"scheduledJobs,omitempty"`
+	// AllowedCIDRs restricts access to the public URLs of the application to
+	// the given IPv4 networks. Nine's operations networks are always
+	// allowed. If unset, the application is reachable from everywhere.
+	// 0.0.0.0/0 explicitly allows everything, which overrides networks
+	// inherited from a project or organization. Connections from other
+	// applications via services are not affected. It can not be set in the
+	// git config file.
+	// +optional
+	// +nullable
+	// +listType:="set"
+	// +kubebuilder:validation:MaxItems=50
+	AllowedCIDRs []meta.IPv4CIDR `json:"allowedCIDRs,omitempty"`
 }
 
 // ApplicationSize defines the size of an application and the resources that
@@ -864,6 +876,9 @@ type FieldOriginConfig struct {
 	WorkerJobs []OriginWorkerJob `json:"workerJobs,omitempty"`
 	// +optional
 	ScheduledJobs []OriginScheduledJob `json:"scheduledJobs,omitempty"`
+	// AllowedCIDRs restricts access to the public URLs of the application.
+	// +optional
+	AllowedCIDRs *OriginIPv4CIDRList `json:"allowedCIDRs,omitempty"`
 }
 type OriginApplicationSize struct {
 	// +optional
@@ -895,6 +910,14 @@ type OriginWorkerJob struct {
 type OriginScheduledJob struct {
 	Value  ScheduledJob `json:"value"`
 	Origin ConfigOrigin `json:"origin"`
+}
+
+// OriginIPv4CIDRList is a list of networks with the origin of the whole list,
+// as a list from a more specific origin replaces the list of a less specific
+// one.
+type OriginIPv4CIDRList struct {
+	Value  []meta.IPv4CIDR `json:"value"`
+	Origin ConfigOrigin    `json:"origin"`
 }
 
 // ProbeConfig holds the configurable settings for the app health probes.

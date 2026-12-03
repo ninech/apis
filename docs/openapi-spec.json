@@ -74,6 +74,18 @@
                   "config": {
                     "description": "Config contains all parameters configuring the deployment of an Application.",
                     "properties": {
+                      "allowedCIDRs": {
+                        "description": "AllowedCIDRs restricts access to the public URLs of the application to\nthe given IPv4 networks. Nine's operations networks are always\nallowed. If unset, the application is reachable from everywhere.\n0.0.0.0/0 explicitly allows everything, which overrides networks\ninherited from a project or organization. Connections from other\napplications via services are not affected. It can not be set in the\ngit config file.",
+                        "items": {
+                          "description": "IPv4CIDR represents a IPv4 address in CIDR notation",
+                          "pattern": "\\A([0-9]{1,3}\\.){3}[0-9]{1,3}\\/([0-9]|[1-2][0-9]|3[0-2])\\z",
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "nullable": true,
+                        "type": "array",
+                        "x-kubernetes-list-type": "set"
+                      },
                       "deployJob": {
                         "description": "DeployJob defines a command which is executed before a new release gets\ndeployed. The deployment will only continue if the job finished\nsuccessfully.",
                         "nullable": true,
@@ -984,6 +996,18 @@
                   "config": {
                     "description": "Config contains deployment related config",
                     "properties": {
+                      "allowedCIDRs": {
+                        "description": "AllowedCIDRs restricts access to the public URLs of the application to\nthe given IPv4 networks. Nine's operations networks are always\nallowed. If unset, the application is reachable from everywhere.\n0.0.0.0/0 explicitly allows everything, which overrides networks\ninherited from a project or organization. Connections from other\napplications via services are not affected. It can not be set in the\ngit config file.",
+                        "items": {
+                          "description": "IPv4CIDR represents a IPv4 address in CIDR notation",
+                          "pattern": "\\A([0-9]{1,3}\\.){3}[0-9]{1,3}\\/([0-9]|[1-2][0-9]|3[0-2])\\z",
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "nullable": true,
+                        "type": "array",
+                        "x-kubernetes-list-type": "set"
+                      },
                       "deployJob": {
                         "description": "DeployJob defines a command which is executed before a new release gets\ndeployed. The deployment will only continue if the job finished\nsuccessfully.",
                         "nullable": true,
@@ -1639,6 +1663,18 @@
                   "config": {
                     "description": "Config contains all parameters configuring the deployment of an Application.",
                     "properties": {
+                      "allowedCIDRs": {
+                        "description": "AllowedCIDRs restricts access to the public URLs of the application to\nthe given IPv4 networks. Nine's operations networks are always\nallowed. If unset, the application is reachable from everywhere.\n0.0.0.0/0 explicitly allows everything, which overrides networks\ninherited from a project or organization. Connections from other\napplications via services are not affected. It can not be set in the\ngit config file.",
+                        "items": {
+                          "description": "IPv4CIDR represents a IPv4 address in CIDR notation",
+                          "pattern": "\\A([0-9]{1,3}\\.){3}[0-9]{1,3}\\/([0-9]|[1-2][0-9]|3[0-2])\\z",
+                          "type": "string"
+                        },
+                        "maxItems": 50,
+                        "nullable": true,
+                        "type": "array",
+                        "x-kubernetes-list-type": "set"
+                      },
                       "deployJob": {
                         "description": "DeployJob defines a command which is executed before a new release gets\ndeployed. The deployment will only continue if the job finished\nsuccessfully.",
                         "nullable": true,
@@ -2206,6 +2242,28 @@
                   "configuration": {
                     "description": "Configuration contains all configurations from the various configuration\nsources (project level, application level, etc) merged into one.",
                     "properties": {
+                      "allowedCIDRs": {
+                        "description": "AllowedCIDRs restricts access to the public URLs of the application.",
+                        "properties": {
+                          "origin": {
+                            "description": "ConfigOrigin describes the origin of a config",
+                            "type": "string"
+                          },
+                          "value": {
+                            "items": {
+                              "description": "IPv4CIDR represents a IPv4 address in CIDR notation",
+                              "pattern": "\\A([0-9]{1,3}\\.){3}[0-9]{1,3}\\/([0-9]|[1-2][0-9]|3[0-2])\\z",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "origin",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
                       "deployJob": {
                         "properties": {
                           "origin": {
