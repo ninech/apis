@@ -2925,43 +2925,10 @@
                           "description": "Error describes why the scheduled job could not be deployed.",
                           "type": "string"
                         },
-                        "lastResult": {
-                          "description": "LastResult is the result of the last finished run of the scheduled\njob.",
-                          "properties": {
-                            "exitTime": {
-                              "description": "ExitTime is the timestamp the run has exited.",
-                              "format": "date-time",
-                              "type": "string"
-                            },
-                            "name": {
-                              "description": "Name of the job of the run.",
-                              "type": "string"
-                            },
-                            "reason": {
-                              "description": "Reason indicates the failure reason in case of a failure.",
-                              "type": "string"
-                            },
-                            "startTime": {
-                              "description": "StartTime is the timestamp the run has started.",
-                              "format": "date-time",
-                              "type": "string"
-                            },
-                            "status": {
-                              "description": "Status indicates whether the run has succeeded or failed.",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "status"
-                          ],
-                          "type": "object"
-                        },
                         "name": {
                           "type": "string"
                         },
                         "replicaObservation": {
-                          "description": "ReplicaObservation describes the current run of the scheduled job.",
                           "items": {
                             "description": "ReplicaObservation describes a replica",
                             "properties": {
