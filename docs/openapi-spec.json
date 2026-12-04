@@ -663,6 +663,15 @@
                     },
                     "type": "array"
                   },
+                  "internalHost": {
+                    "description": "InternalHost is the host under which other applications of the same\nproject reach this application, once they list it under their\nservices.",
+                    "type": "string"
+                  },
+                  "internalPort": {
+                    "description": "InternalPort is the port under which other applications of the same\nproject reach this application, once they list it under their\nservices. It stays the same, regardless of the port the application\nlistens on.",
+                    "format": "int32",
+                    "type": "integer"
+                  },
                   "lastBasicAuthPasswordUpdate": {
                     "description": "LastBasicAuthPasswordUpdate shows when the basic auth credentials have been\nupdated the last time.",
                     "format": "date-time",

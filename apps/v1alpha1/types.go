@@ -47,6 +47,21 @@ const (
 	// BuildpackStackPaketo represents the stack which uses the majority
 	// of buildpacks from paketo, but also some Heroku ones.
 	BuildpackStackPaketo = "paketo"
+	// InternalServicePort is the port of the Kubernetes Service of every
+	// application. It forwards to the port the application listens on, so
+	// other applications reach it under a stable address, regardless of the
+	// configured port.
+	InternalServicePort int32 = 8080
+	// ApplicationEnvIdentifier is the resource identifier used in the names
+	// of the environment variables which are injected into an application
+	// that lists another application under its services.
+	ApplicationEnvIdentifier = "APP"
+	// ApplicationEnvHostKey is the connection detail which holds the
+	// internal host of an application.
+	ApplicationEnvHostKey = "HOST"
+	// ApplicationEnvPortKey is the connection detail which holds the
+	// internal port of an application.
+	ApplicationEnvPortKey = "PORT"
 	// BuildProcessStatusError represents an unknown build status
 	BuildProcessStatusUnknown BuildProcessStatus = "unknown"
 	// BuildProcessStatusError represents the status of a failed build
@@ -500,6 +515,17 @@ type ApplicationObservation struct {
 	// updated the last time.
 	// +optional
 	LastBasicAuthPasswordUpdate *metav1.Time `json:"lastBasicAuthPasswordUpdate,omitempty"`
+	// InternalHost is the host under which other applications of the same
+	// project reach this application, once they list it under their
+	// services.
+	// +optional
+	InternalHost string `json:"internalHost,omitempty"`
+	// InternalPort is the port under which other applications of the same
+	// project reach this application, once they list it under their
+	// services. It stays the same, regardless of the port the application
+	// listens on.
+	// +optional
+	InternalPort int32 `json:"internalPort,omitempty"`
 	// ReferenceStatus contains errors for wrongly referenced resources
 	meta.ReferenceStatus `json:",inline"`
 }

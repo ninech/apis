@@ -709,6 +709,20 @@ spec:
                       - name
                       type: object
                     type: array
+                  internalHost:
+                    description: |-
+                      InternalHost is the host under which other applications of the same
+                      project reach this application, once they list it under their
+                      services.
+                    type: string
+                  internalPort:
+                    description: |-
+                      InternalPort is the port under which other applications of the same
+                      project reach this application, once they list it under their
+                      services. It stays the same, regardless of the port the application
+                      listens on.
+                    format: int32
+                    type: integer
                   lastBasicAuthPasswordUpdate:
                     description: |-
                       LastBasicAuthPasswordUpdate shows when the basic auth credentials have been
