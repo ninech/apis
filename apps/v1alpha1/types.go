@@ -47,6 +47,23 @@ const (
 	// BuildpackStackPaketo represents the stack which uses the majority
 	// of buildpacks from paketo, but also some Heroku ones.
 	BuildpackStackPaketo = "paketo"
+	// Platform-managed env variable names automatically injected by the platform.
+	// DeploioEnvAppName is the name of the application. It is injected by
+	// the platform and users may not override it.
+	DeploioEnvAppName = "DEPLOIO_APP_NAME"
+	// DeploioEnvProjectName is the name of the project the application
+	// belongs to. It is injected by the platform and users may not
+	// override it.
+	DeploioEnvProjectName = "DEPLOIO_PROJECT_NAME"
+	// DeploioEnvReleaseName is the name of the release. It is injected by
+	// the platform and users may not override it.
+	DeploioEnvReleaseName = "DEPLOIO_RELEASE_NAME"
+	// DeploioEnvGitRevision is the git revision of the source being built or
+	// deployed. It is injected by the platform and users may not override it.
+	DeploioEnvGitRevision = "DEPLOIO_GIT_REVISION"
+	// PortEnvVarName is the port the application's container listens on. It
+	// is injected by the platform and users may not override it.
+	PortEnvVarName = "PORT"
 	// BuildProcessStatusError represents an unknown build status
 	BuildProcessStatusUnknown BuildProcessStatus = "unknown"
 	// BuildProcessStatusError represents the status of a failed build
