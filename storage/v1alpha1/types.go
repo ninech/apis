@@ -769,6 +769,9 @@ type DatabaseRestoreSpec struct {
 // +kubebuilder:validation:XValidation:rule="!has(oldSelf.location) || (has(self.location) && self.location == oldSelf.location)",message="location is immutable and cannot be unset"
 // +kubebuilder:validation:XValidation:rule="!has(oldSelf.name) || (has(self.name) && self.name == oldSelf.name)",message="name is immutable and cannot be unset"
 // +kubebuilder:validation:XValidation:rule="!has(oldSelf.owner) || (has(self.owner) && self.owner == oldSelf.owner)",message="owner is immutable and cannot be unset"
+// +kubebuilder:validation:XValidation:rule="has(self.backup) != has(self.source)",message="exactly one of backup and source must be set"
+// +kubebuilder:validation:XValidation:rule="has(oldSelf.backup) == has(self.backup)",message="backup can not be added or removed after creation"
+// +kubebuilder:validation:XValidation:rule="has(oldSelf.source) == has(self.source)",message="source can not be added or removed after creation"
 type DatabaseRestoreParameters struct {
 	// Location specifies where the restore job is executed.
 	// This field should be left blank because the location of the referenced Target database is chosen by default.
@@ -776,9 +779,26 @@ type DatabaseRestoreParameters struct {
 	// +optional
 	Location meta.LocationName `json:"location,omitempty"`
 	// Backup is a reference to the DatabaseBackup that is to be restored.
+	// Without a namespace, the backup is in the namespace of the restore. A
+	// backup in another namespace must belong to the same organization, and
+	// the creator of the restore must be allowed to get it. Exactly one of
+	// Backup and Source must be set.
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="backup is immutable after creation"
-	Backup meta.LocalReference `json:"backup"`
-	// Target is a reference to a Postgres, PostgresDatabase, MySQL or MySQLDatabase object to
+	// +optional
+	Backup *meta.OptionalNamespaceReference `json:"backup,omitempty"`
+	// Source is a reference to a database of the same kind as the target. The
+	// restore takes a new backup of the source and restores it into the
+	// target. The backup has the data of the source at the time the restore
+	// is created. It is created in the namespace of the source and deleted
+	// after the restore ends. The source must have backups enabled. Without a
+	// namespace, the source is in the namespace of the restore. A source in
+	// another namespace must belong to the same organization, and the creator
+	// of the restore must be allowed to get it. Exactly one of Backup and
+	// Source must be set.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="source is immutable after creation"
+	// +optional
+	Source *meta.OptionalNamespaceReference `json:"source,omitempty"`
+	// Target is a reference to a PostgresDatabase or MySQLDatabase object to
 	// restore the database backup to.
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="target is immutable after creation"
 	Target meta.LocalTypedReference `json:"target"`
@@ -818,6 +838,11 @@ type DatabaseRestoreObservation struct {
 	// Image is the container image of the restore job.
 	// +optional
 	Image string `json:"image,omitempty"`
+	// Backup is the name of the DatabaseBackup the restore reads. For a
+	// restore of a source, it is the backup the restore takes of the source,
+	// which is in the namespace of the source.
+	// +optional
+	Backup string `json:"backup,omitempty"`
 }
 
 // KeyValueStore deploys an on-demand KeyValueStore instance.
@@ -1176,9 +1201,6 @@ type MySQLDatabaseSpec struct {
 // MySQLDatabaseParameters are the configurable fields of a MySQLDatabase.
 // +kubebuilder:validation:XValidation:rule="self.location == oldSelf.location",message="Location is immutable and cannot be unset"
 // +kubebuilder:validation:XValidation:rule="self.version == oldSelf.version",message="Version is immutable and cannot be unset"
-// +kubebuilder:validation:XValidation:rule="has(oldSelf.restoreFrom) == has(self.restoreFrom)",message="RestoreFrom can not be added or removed after creation"
-// +kubebuilder:validation:XValidation:rule="has(oldSelf.cloneFrom) == has(self.cloneFrom)",message="CloneFrom can not be added or removed after creation"
-// +kubebuilder:validation:XValidation:rule="!(has(self.restoreFrom) && has(self.cloneFrom))",message="RestoreFrom and CloneFrom are mutually exclusive"
 type MySQLDatabaseParameters struct {
 	// Location specifies in which data center the database will be spawned.
 	// +optional
@@ -1219,19 +1241,6 @@ type MySQLDatabaseParameters struct {
 	// default of the DatabaseBackupSchedule is used.
 	// +optional
 	BackupTTL *metav1.Duration `json:"backupTTL,omitempty"`
-	// RestoreFrom references a DatabaseBackup which is restored into this
-	// database once it is ready. It can only be set when the database is
-	// created.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="RestoreFrom is immutable"
-	// +optional
-	RestoreFrom *meta.LocalReference `json:"restoreFrom,omitempty"`
-	// CloneFrom references another MySQLDatabase to clone into this database
-	// once it is ready, by taking a fresh backup of the referenced database and
-	// restoring it. It can only be set when the database is created and is
-	// mutually exclusive with RestoreFrom.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="CloneFrom is immutable"
-	// +optional
-	CloneFrom *meta.LocalReference `json:"cloneFrom,omitempty"`
 }
 
 // A MySQLDatabaseStatus represents the observed state of a MySQLDatabase.
@@ -1256,11 +1265,6 @@ type MySQLDatabaseObservation struct {
 	Locked string `json:"locked,omitempty"`
 	// Database details
 	DatabaseObservation `json:",inline"`
-	// Bootstrap records the outcome of the restore which gave the database its
-	// initial contents. It is only set on a database created from a backup or
-	// as a clone of another database, and never changes once set.
-	// +optional
-	Bootstrap *BootstrapStatus `json:"bootstrap,omitempty"`
 	// CACert is the certificate of the CA that is used by the service.
 	// The value is a base64 encoded PEM.
 	CACert string `json:"caCert,omitempty"`
@@ -1268,25 +1272,6 @@ type MySQLDatabaseObservation struct {
 	meta.ChildResourceStatus `json:",inline"`
 	// Status of credentials resets.
 	meta.CredentialsRotationStatus `json:",inline"`
-}
-
-// BootstrapStatus records the outcome of a database's bootstrap restore. That
-// is the restore composed for its restoreFrom or cloneFrom reference, which
-// gave the database its initial contents.
-//
-// The field is written once and never changes. Once it is set, the bootstrap
-// restore is never composed, acknowledged or run again. A deleted
-// DatabaseRestore can therefore not overwrite the database's data.
-type BootstrapStatus struct {
-	// State is the final state the bootstrap restore reached.
-	// +kubebuilder:validation:Enum=succeeded;failed
-	State DatabaseJobState `json:"state"`
-	// Restore names the DatabaseRestore which ran. For a clone the ephemeral
-	// DatabaseBackup carries the same name. A succeeded restore is
-	// garbage-collected, so neither object necessarily still exists.
-	Restore string `json:"restore"`
-	// End is the time the bootstrap restore reached its final state.
-	End metav1.Time `json:"end"`
 }
 
 // OpenSearch deploys an on-demand OpenSearch instance.
@@ -1605,9 +1590,6 @@ type PostgresDatabaseSpec struct {
 // +kubebuilder:validation:XValidation:rule="self.location == oldSelf.location",message="Location is immutable and cannot be unset"
 // +kubebuilder:validation:XValidation:rule="self.version == oldSelf.version",message="Version is immutable and cannot be unset"
 // +kubebuilder:validation:XValidation:rule="self.collation == oldSelf.collation",message="Collation is immutable and cannot be unset"
-// +kubebuilder:validation:XValidation:rule="has(oldSelf.restoreFrom) == has(self.restoreFrom)",message="RestoreFrom can not be added or removed after creation"
-// +kubebuilder:validation:XValidation:rule="has(oldSelf.cloneFrom) == has(self.cloneFrom)",message="CloneFrom can not be added or removed after creation"
-// +kubebuilder:validation:XValidation:rule="!(has(self.restoreFrom) && has(self.cloneFrom))",message="RestoreFrom and CloneFrom are mutually exclusive"
 type PostgresDatabaseParameters struct {
 	// Location specifies in which data center the database will be spawned.
 	// +optional
@@ -1650,19 +1632,6 @@ type PostgresDatabaseParameters struct {
 	// default of the DatabaseBackupSchedule is used.
 	// +optional
 	BackupTTL *metav1.Duration `json:"backupTTL,omitempty"`
-	// RestoreFrom references a DatabaseBackup which is restored into this
-	// database once it is ready. It can only be set when the database is
-	// created.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="RestoreFrom is immutable"
-	// +optional
-	RestoreFrom *meta.LocalReference `json:"restoreFrom,omitempty"`
-	// CloneFrom references another PostgresDatabase to clone into this database
-	// once it is ready, by taking a fresh backup of the referenced database and
-	// restoring it. It can only be set when the database is created and is
-	// mutually exclusive with RestoreFrom.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="CloneFrom is immutable"
-	// +optional
-	CloneFrom *meta.LocalReference `json:"cloneFrom,omitempty"`
 }
 
 // PostgresDatabaseCollation defines the LC_COLLATE and LC_CTYPE of a Postgres database.
@@ -1690,11 +1659,6 @@ type PostgresDatabaseObservation struct {
 	Locked string `json:"locked,omitempty"`
 	// Database details
 	DatabaseObservation `json:",inline"`
-	// Bootstrap records the outcome of the restore which gave the database its
-	// initial contents. It is only set on a database created from a backup or
-	// as a clone of another database, and never changes once set.
-	// +optional
-	Bootstrap *BootstrapStatus `json:"bootstrap,omitempty"`
 	// CACert is the certificate of the CA that is used by the service.
 	// The value is a base64 encoded PEM.
 	CACert string `json:"caCert,omitempty"`

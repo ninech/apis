@@ -70,11 +70,20 @@ spec:
                   of a DatabaseRestore.
                 properties:
                   backup:
-                    description: Backup is a reference to the DatabaseBackup that
-                      is to be restored.
+                    description: |-
+                      Backup is a reference to the DatabaseBackup that is to be restored.
+                      Without a namespace, the backup is in the namespace of the restore. A
+                      backup in another namespace must belong to the same organization, and
+                      the creator of the restore must be allowed to get it. Exactly one of
+                      Backup and Source must be set.
                     properties:
                       name:
                         description: Name of the target.
+                        type: string
+                      namespace:
+                        description: |-
+                          Namespace of the target. Defaults to the namespace of the referencing
+                          object.
                         type: string
                     required:
                     - name
@@ -109,9 +118,35 @@ spec:
                     x-kubernetes-validations:
                     - message: owner is immutable after creation
                       rule: self == oldSelf
+                  source:
+                    description: |-
+                      Source is a reference to a database of the same kind as the target. The
+                      restore takes a new backup of the source and restores it into the
+                      target. The backup has the data of the source at the time the restore
+                      is created. It is created in the namespace of the source and deleted
+                      after the restore ends. The source must have backups enabled. Without a
+                      namespace, the source is in the namespace of the restore. A source in
+                      another namespace must belong to the same organization, and the creator
+                      of the restore must be allowed to get it. Exactly one of Backup and
+                      Source must be set.
+                    properties:
+                      name:
+                        description: Name of the target.
+                        type: string
+                      namespace:
+                        description: |-
+                          Namespace of the target. Defaults to the namespace of the referencing
+                          object.
+                        type: string
+                    required:
+                    - name
+                    type: object
+                    x-kubernetes-validations:
+                    - message: source is immutable after creation
+                      rule: self == oldSelf
                   target:
                     description: |-
-                      Target is a reference to a Postgres, PostgresDatabase, MySQL or MySQLDatabase object to
+                      Target is a reference to a PostgresDatabase or MySQLDatabase object to
                       restore the database backup to.
                     properties:
                       group:
@@ -130,7 +165,6 @@ spec:
                     - message: target is immutable after creation
                       rule: self == oldSelf
                 required:
-                - backup
                 - target
                 type: object
                 x-kubernetes-validations:
@@ -142,6 +176,12 @@ spec:
                 - message: owner is immutable and cannot be unset
                   rule: '!has(oldSelf.owner) || (has(self.owner) && self.owner ==
                     oldSelf.owner)'
+                - message: exactly one of backup and source must be set
+                  rule: has(self.backup) != has(self.source)
+                - message: backup can not be added or removed after creation
+                  rule: has(oldSelf.backup) == has(self.backup)
+                - message: source can not be added or removed after creation
+                  rule: has(oldSelf.source) == has(self.source)
               managementPolicies:
                 default:
                 - '*'
@@ -317,6 +357,12 @@ spec:
                 description: DatabaseRestoreObservation are the observable fields
                   of a DatabaseRestore.
                 properties:
+                  backup:
+                    description: |-
+                      Backup is the name of the DatabaseBackup the restore reads. For a
+                      restore of a source, it is the backup the restore takes of the source,
+                      which is in the namespace of the source.
+                    type: string
                   end:
                     description: End is the time when the restore operation ended.
                     format: date-time

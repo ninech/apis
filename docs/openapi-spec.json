@@ -17199,10 +17199,14 @@
                 "description": "DatabaseRestoreParameters are the configurable fields of a DatabaseRestore.",
                 "properties": {
                   "backup": {
-                    "description": "Backup is a reference to the DatabaseBackup that is to be restored.",
+                    "description": "Backup is a reference to the DatabaseBackup that is to be restored.\nWithout a namespace, the backup is in the namespace of the restore. A\nbackup in another namespace must belong to the same organization, and\nthe creator of the restore must be allowed to get it. Exactly one of\nBackup and Source must be set.",
                     "properties": {
                       "name": {
                         "description": "Name of the target.",
+                        "type": "string"
+                      },
+                      "namespace": {
+                        "description": "Namespace of the target. Defaults to the namespace of the referencing\nobject.",
                         "type": "string"
                       }
                     },
@@ -17252,8 +17256,31 @@
                       }
                     ]
                   },
+                  "source": {
+                    "description": "Source is a reference to a database of the same kind as the target. The\nrestore takes a new backup of the source and restores it into the\ntarget. The backup has the data of the source at the time the restore\nis created. It is created in the namespace of the source and deleted\nafter the restore ends. The source must have backups enabled. Without a\nnamespace, the source is in the namespace of the restore. A source in\nanother namespace must belong to the same organization, and the creator\nof the restore must be allowed to get it. Exactly one of Backup and\nSource must be set.",
+                    "properties": {
+                      "name": {
+                        "description": "Name of the target.",
+                        "type": "string"
+                      },
+                      "namespace": {
+                        "description": "Namespace of the target. Defaults to the namespace of the referencing\nobject.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object",
+                    "x-kubernetes-validations": [
+                      {
+                        "message": "source is immutable after creation",
+                        "rule": "self == oldSelf"
+                      }
+                    ]
+                  },
                   "target": {
-                    "description": "Target is a reference to a Postgres, PostgresDatabase, MySQL or MySQLDatabase object to\nrestore the database backup to.",
+                    "description": "Target is a reference to a PostgresDatabase or MySQLDatabase object to\nrestore the database backup to.",
                     "properties": {
                       "group": {
                         "type": "string"
@@ -17281,7 +17308,6 @@
                   }
                 },
                 "required": [
-                  "backup",
                   "target"
                 ],
                 "type": "object",
@@ -17297,6 +17323,18 @@
                   {
                     "message": "owner is immutable and cannot be unset",
                     "rule": "!has(oldSelf.owner) || (has(self.owner) \u0026\u0026 self.owner == oldSelf.owner)"
+                  },
+                  {
+                    "message": "exactly one of backup and source must be set",
+                    "rule": "has(self.backup) != has(self.source)"
+                  },
+                  {
+                    "message": "backup can not be added or removed after creation",
+                    "rule": "has(oldSelf.backup) == has(self.backup)"
+                  },
+                  {
+                    "message": "source can not be added or removed after creation",
+                    "rule": "has(oldSelf.source) == has(self.source)"
                   }
                 ]
               },
@@ -17464,6 +17502,10 @@
               "atProvider": {
                 "description": "DatabaseRestoreObservation are the observable fields of a DatabaseRestore.",
                 "properties": {
+                  "backup": {
+                    "description": "Backup is the name of the DatabaseBackup the restore reads. For a\nrestore of a source, it is the backup the restore takes of the source,\nwhich is in the namespace of the source.",
+                    "type": "string"
+                  },
                   "end": {
                     "description": "End is the time when the restore operation ended.",
                     "format": "date-time",
@@ -19386,25 +19428,6 @@
                       }
                     ]
                   },
-                  "cloneFrom": {
-                    "description": "CloneFrom references another MySQLDatabase to clone into this database\nonce it is ready, by taking a fresh backup of the referenced database and\nrestoring it. It can only be set when the database is created and is\nmutually exclusive with RestoreFrom.",
-                    "properties": {
-                      "name": {
-                        "description": "Name of the target.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "name"
-                    ],
-                    "type": "object",
-                    "x-kubernetes-validations": [
-                      {
-                        "message": "CloneFrom is immutable",
-                        "rule": "self == oldSelf"
-                      }
-                    ]
-                  },
                   "instanceRef": {
                     "description": "InstanceRef is the instance that contains the database.\nIt is not possible to configure this value manually.",
                     "properties": {
@@ -19439,25 +19462,6 @@
                     ],
                     "type": "string"
                   },
-                  "restoreFrom": {
-                    "description": "RestoreFrom references a DatabaseBackup which is restored into this\ndatabase once it is ready. It can only be set when the database is\ncreated.",
-                    "properties": {
-                      "name": {
-                        "description": "Name of the target.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "name"
-                    ],
-                    "type": "object",
-                    "x-kubernetes-validations": [
-                      {
-                        "message": "RestoreFrom is immutable",
-                        "rule": "self == oldSelf"
-                      }
-                    ]
-                  },
                   "version": {
                     "default": "8.4",
                     "description": "Version specifies the MySQL version.\nNeeds to match an available MySQL Version.",
@@ -19483,18 +19487,6 @@
                   {
                     "message": "Version is immutable and cannot be unset",
                     "rule": "self.version == oldSelf.version"
-                  },
-                  {
-                    "message": "RestoreFrom can not be added or removed after creation",
-                    "rule": "has(oldSelf.restoreFrom) == has(self.restoreFrom)"
-                  },
-                  {
-                    "message": "CloneFrom can not be added or removed after creation",
-                    "rule": "has(oldSelf.cloneFrom) == has(self.cloneFrom)"
-                  },
-                  {
-                    "message": "RestoreFrom and CloneFrom are mutually exclusive",
-                    "rule": "!(has(self.restoreFrom) \u0026\u0026 has(self.cloneFrom))"
                   }
                 ]
               },
@@ -19662,47 +19654,6 @@
               "atProvider": {
                 "description": "MySQLDatabaseObservation are the observable fields of a MySQLDatabase.",
                 "properties": {
-                  "bootstrap": {
-                    "description": "Bootstrap records the outcome of the restore which gave the database its\ninitial contents. It is only set on a database created from a backup or\nas a clone of another database, and never changes once set.",
-                    "properties": {
-                      "end": {
-                        "description": "End is the time the bootstrap restore reached its final state.",
-                        "format": "date-time",
-                        "type": "string"
-                      },
-                      "restore": {
-                        "description": "Restore names the DatabaseRestore which ran. For a clone the ephemeral\nDatabaseBackup carries the same name. A succeeded restore is\ngarbage-collected, so neither object necessarily still exists.",
-                        "type": "string"
-                      },
-                      "state": {
-                        "allOf": [
-                          {
-                            "enum": [
-                              "pending",
-                              "succeeded",
-                              "running",
-                              "failed",
-                              "unknown"
-                            ]
-                          },
-                          {
-                            "enum": [
-                              "succeeded",
-                              "failed"
-                            ]
-                          }
-                        ],
-                        "description": "State is the final state the bootstrap restore reached.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "end",
-                      "restore",
-                      "state"
-                    ],
-                    "type": "object"
-                  },
                   "caCert": {
                     "description": "CACert is the certificate of the CA that is used by the service.\nThe value is a base64 encoded PEM.",
                     "type": "string"
@@ -21073,25 +21024,6 @@
                     "description": "BackupTTL is the duration after the creation of a scheduled backup until\nit can be deleted. It must be between 24h and 720h. If it is empty, the\ndefault of the DatabaseBackupSchedule is used.",
                     "type": "string"
                   },
-                  "cloneFrom": {
-                    "description": "CloneFrom references another PostgresDatabase to clone into this database\nonce it is ready, by taking a fresh backup of the referenced database and\nrestoring it. It can only be set when the database is created and is\nmutually exclusive with RestoreFrom.",
-                    "properties": {
-                      "name": {
-                        "description": "Name of the target.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "name"
-                    ],
-                    "type": "object",
-                    "x-kubernetes-validations": [
-                      {
-                        "message": "CloneFrom is immutable",
-                        "rule": "self == oldSelf"
-                      }
-                    ]
-                  },
                   "collation": {
                     "default": "C.UTF-8",
                     "description": "Collation configures the LC_COLLATE and LC_CTYPE of the database.\nThis is only applied during database creation and cannot be changed afterwards.",
@@ -21141,25 +21073,6 @@
                     ],
                     "type": "string"
                   },
-                  "restoreFrom": {
-                    "description": "RestoreFrom references a DatabaseBackup which is restored into this\ndatabase once it is ready. It can only be set when the database is\ncreated.",
-                    "properties": {
-                      "name": {
-                        "description": "Name of the target.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "name"
-                    ],
-                    "type": "object",
-                    "x-kubernetes-validations": [
-                      {
-                        "message": "RestoreFrom is immutable",
-                        "rule": "self == oldSelf"
-                      }
-                    ]
-                  },
                   "version": {
                     "default": "18",
                     "description": "Version specifies the Postgres version.\nNeeds to match an available Postgres Version.",
@@ -21189,18 +21102,6 @@
                   {
                     "message": "Collation is immutable and cannot be unset",
                     "rule": "self.collation == oldSelf.collation"
-                  },
-                  {
-                    "message": "RestoreFrom can not be added or removed after creation",
-                    "rule": "has(oldSelf.restoreFrom) == has(self.restoreFrom)"
-                  },
-                  {
-                    "message": "CloneFrom can not be added or removed after creation",
-                    "rule": "has(oldSelf.cloneFrom) == has(self.cloneFrom)"
-                  },
-                  {
-                    "message": "RestoreFrom and CloneFrom are mutually exclusive",
-                    "rule": "!(has(self.restoreFrom) \u0026\u0026 has(self.cloneFrom))"
                   }
                 ]
               },
@@ -21368,47 +21269,6 @@
               "atProvider": {
                 "description": "PostgresDatabaseObservation are the observable fields of a PostgresDatabase.",
                 "properties": {
-                  "bootstrap": {
-                    "description": "Bootstrap records the outcome of the restore which gave the database its\ninitial contents. It is only set on a database created from a backup or\nas a clone of another database, and never changes once set.",
-                    "properties": {
-                      "end": {
-                        "description": "End is the time the bootstrap restore reached its final state.",
-                        "format": "date-time",
-                        "type": "string"
-                      },
-                      "restore": {
-                        "description": "Restore names the DatabaseRestore which ran. For a clone the ephemeral\nDatabaseBackup carries the same name. A succeeded restore is\ngarbage-collected, so neither object necessarily still exists.",
-                        "type": "string"
-                      },
-                      "state": {
-                        "allOf": [
-                          {
-                            "enum": [
-                              "pending",
-                              "succeeded",
-                              "running",
-                              "failed",
-                              "unknown"
-                            ]
-                          },
-                          {
-                            "enum": [
-                              "succeeded",
-                              "failed"
-                            ]
-                          }
-                        ],
-                        "description": "State is the final state the bootstrap restore reached.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "end",
-                      "restore",
-                      "state"
-                    ],
-                    "type": "object"
-                  },
                   "caCert": {
                     "description": "CACert is the certificate of the CA that is used by the service.\nThe value is a base64 encoded PEM.",
                     "type": "string"

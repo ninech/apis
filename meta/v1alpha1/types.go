@@ -231,6 +231,17 @@ type LocalReferenceSelector struct {
 	// Key describes the key within the secret.
 	Key string `json:"key"`
 }
+
+// OptionalNamespaceReference references another object. Without a namespace,
+// the object is in the namespace of the referencing object.
+type OptionalNamespaceReference struct {
+	// Name of the target.
+	Name string `json:"name"`
+	// Namespace of the target. Defaults to the namespace of the referencing
+	// object.
+	// +optional
+	Namespace string `json:"namespace,omitempty"`
+}
 type TypedReference struct {
 	// Reference to the resource
 	Reference `json:",inline"`
