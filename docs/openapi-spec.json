@@ -15940,8 +15940,14 @@
                     "type": "string"
                   },
                   "resetCredentials": {
-                    "description": "ResetCredentials if set to true, the credentials of this user will be reset\nin the next reconciliation loop.\n\nDeprecated: set the nine.ch/rotate-credentials annotation to a new value,\ne.g. the current time, instead.",
-                    "type": "boolean"
+                    "description": "ResetCredentials is no longer supported and can only be set to false.\n\nDeprecated: set the nine.ch/rotate-credentials annotation to a new value,\ne.g. the current time, to reset the credentials instead.",
+                    "type": "boolean",
+                    "x-kubernetes-validations": [
+                      {
+                        "message": "resetCredentials is no longer supported, set the nine.ch/rotate-credentials annotation to a new value instead",
+                        "rule": "!self"
+                      }
+                    ]
                   }
                 },
                 "required": [

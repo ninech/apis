@@ -441,12 +441,12 @@ type BucketUserSpec struct {
 
 // BucketUserParameters are the configurable fields of a BucketUser.
 type BucketUserParameters struct {
-	// ResetCredentials if set to true, the credentials of this user will be reset
-	// in the next reconciliation loop.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="!self",message="resetCredentials is no longer supported, set the nine.ch/rotate-credentials annotation to a new value instead"
+	// ResetCredentials is no longer supported and can only be set to false.
 	//
 	// Deprecated: set the nine.ch/rotate-credentials annotation to a new value,
-	// e.g. the current time, instead.
-	// +optional
+	// e.g. the current time, to reset the credentials instead.
 	ResetCredentials *bool `json:"resetCredentials,omitempty"`
 	// Location specifies the physical location of the BucketUser.
 	Location meta.LocationName `json:"location"`
