@@ -8081,6 +8081,16 @@
               "forProvider": {
                 "description": "IngressHAProxyParameters are the configurable fields of a IngressHAProxy.",
                 "properties": {
+                  "accessLogs": {
+                    "default": "Enabled",
+                    "description": "AccessLogs configures the access logs of the ingress controller.\nEnabled logs every request including the client IP address.\nWithoutClientIP keeps the access logs but leaves out the client IP\naddress and port. Note that the client IP is still passed to the\nbackends in the X-Forwarded-For header. Disabled turns off access\nlogging entirely. Defaults to Enabled.",
+                    "enum": [
+                      "Enabled",
+                      "WithoutClientIP",
+                      "Disabled"
+                    ],
+                    "type": "string"
+                  },
                   "appendToXForwardedFor": {
                     "default": false,
                     "description": "AppendToXForwardedFor defines if the ingress should take the incoming\nX-Forwarded-For header and append IPs to it, instead of replacing the\nwhole header. The leftmost entries are then set by the client and\nmust only be trusted if the proxy in front of the ingress is trusted.",
