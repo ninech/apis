@@ -22,10 +22,6 @@ var (
 )
 
 var (
-	AirlockMicrogatewayKind             = reflect.TypeOf(AirlockMicrogateway{}).Name()
-	AirlockMicrogatewayGroupKind        = schema.GroupKind{Group: Group, Kind: AirlockMicrogatewayKind}.String()
-	AirlockMicrogatewayKindAPIVersion   = AirlockMicrogatewayKind + "." + SchemeGroupVersion.String()
-	AirlockMicrogatewayGroupVersionKind = SchemeGroupVersion.WithKind(AirlockMicrogatewayKind)
 	IngressHAProxyKind             = reflect.TypeOf(IngressHAProxy{}).Name()
 	IngressHAProxyGroupKind        = schema.GroupKind{Group: Group, Kind: IngressHAProxyKind}.String()
 	IngressHAProxyKindAPIVersion   = IngressHAProxyKind + "." + SchemeGroupVersion.String()
@@ -45,7 +41,6 @@ var (
 )
 
 func init() {
-	SchemeBuilder.Register(&AirlockMicrogateway{}, &AirlockMicrogatewayList{})
 	SchemeBuilder.Register(&IngressHAProxy{}, &IngressHAProxyList{})
 	SchemeBuilder.Register(&IngressNginx{}, &IngressNginxList{})
 	SchemeBuilder.Register(&ServiceConnection{}, &ServiceConnectionList{})
