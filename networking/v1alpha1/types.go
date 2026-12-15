@@ -151,6 +151,10 @@ type AirlockGatewayStatus struct {
 	LetsEncryptIssuerNames []string `json:"letsEncryptIssuerNames,omitempty"`
 }
 
+// IngressHAProxyAccessLogs configures the access logs of an ingress controller.
+// +kubebuilder:validation:Enum=Enabled;WithoutClientIP;Disabled
+type IngressHAProxyAccessLogs string
+
 // IngressHAProxyPathType is a haproxy-ingress path matching type.
 // +kubebuilder:validation:Enum=exact;prefix;begin;regex
 type IngressHAProxyPathType string
@@ -286,6 +290,15 @@ type IngressHAProxyParameters struct {
 	// TLSProtocols to use.
 	// +optional
 	TLSProtocols IngressHAProxyTLSProtocols `json:"tlsProtocols,omitempty"`
+	// AccessLogs configures the access logs of the ingress controller.
+	// Enabled logs every request including the client IP address.
+	// WithoutClientIP keeps the access logs but leaves out the client IP
+	// address and port. Note that the client IP is still passed to the
+	// backends in the X-Forwarded-For header. Disabled turns off access
+	// logging entirely. Defaults to Enabled.
+	// +optional
+	// +kubebuilder:default:=Enabled
+	AccessLogs IngressHAProxyAccessLogs `json:"accessLogs,omitempty"`
 }
 
 // IngressHAProxyCloudflare sets settings on the ingress-haproxy controller to
