@@ -290,6 +290,20 @@ type IngressHAProxyParameters struct {
 	// TLSProtocols to use.
 	// +optional
 	TLSProtocols IngressHAProxyTLSProtocols `json:"tlsProtocols,omitempty"`
+	// TimeoutClient is how long the controller waits for data from the
+	// client, e.g. during slow uploads. It applies to every Ingress this
+	// controller serves. Defaults to 60s, the maximum is 30m.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="duration(self) > duration('0s') && duration(self) <= duration('30m')",message="timeoutClient must be greater than 0s and at most 30m"
+	TimeoutClient IngressHAProxyTimeout `json:"timeoutClient,omitempty"`
+	// TimeoutServer is how long the controller waits for data from the
+	// backend, e.g. for slow responses. It applies to every Ingress this
+	// controller serves, unless an Ingress sets the
+	// "haproxy-ingress.github.io/timeout-server" annotation. Defaults to 60s,
+	// the maximum is 30m.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="duration(self) > duration('0s') && duration(self) <= duration('30m')",message="timeoutServer must be greater than 0s and at most 30m"
+	TimeoutServer IngressHAProxyTimeout `json:"timeoutServer,omitempty"`
 	// AccessLogs configures the access logs of the ingress controller.
 	// Enabled logs every request including the client IP address.
 	// WithoutClientIP keeps the access logs but leaves out the client IP
@@ -327,6 +341,15 @@ type HSTSConfiguration struct {
 // +kubebuilder:default={TLSv1.2,TLSv1.3}
 type IngressHAProxyTLSProtocols []IngressHAProxyTLSProtocol
 
+// IngressHAProxyTimeout is an HAProxy timeout value: a whole number followed by
+// a unit suffix, for example "60s", "1m" or "1h".
+//
+// The suffix is mandatory because HAProxy interprets a bare number as
+// milliseconds, so an unsuffixed "60" would silently configure a 60ms timeout
+// rather than the intended 60 seconds.
+// +kubebuilder:validation:Pattern=`^[0-9]+(ms|s|m|h)$`
+type IngressHAProxyTimeout string
+
 // IngressHAProxyStatus represents the observed state of an IngressHAProxy.
 type IngressHAProxyStatus struct {
 	runtimev1.ResourceStatus `json:",inline"`
@@ -348,15 +371,6 @@ type IngressHAProxyObservation struct {
 	meta.ChildResourceStatus `json:",inline"`
 	meta.ReferenceStatus     `json:",inline"`
 }
-
-// IngressHAProxyTimeout is an HAProxy timeout value: a whole number followed by
-// a unit suffix, for example "60s", "1m" or "1h".
-//
-// The suffix is mandatory because HAProxy interprets a bare number as
-// milliseconds, so an unsuffixed "60" would silently configure a 60ms timeout
-// rather than the intended 60 seconds.
-// +kubebuilder:validation:Pattern=`^[0-9]+(ms|s|m|h)$`
-type IngressHAProxyTimeout string
 
 // IngressHAProxyTLSProtocol is a SSL/TLS protocol that haproxy can use.
 // +kubebuilder:validation:Enum=TLSv1.2;TLSv1.3
