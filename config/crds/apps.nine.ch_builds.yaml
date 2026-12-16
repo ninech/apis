@@ -212,6 +212,15 @@ spec:
                         format: int32
                         nullable: true
                         type: integer
+                      requestTimeout:
+                        description: |-
+                          RequestTimeout is how long the public URLs of the application wait for
+                          the application to send data before the request is aborted. If unset,
+                          the platform default of 60s applies. The minimum is 60s and the
+                          maximum is 30m. A change creates a new release.
+                        format: duration
+                        nullable: true
+                        type: string
                       scheduledJobs:
                         description: |-
                           ScheduledJobs defines a list of ScheduledJob. See ScheduledJob definition for a

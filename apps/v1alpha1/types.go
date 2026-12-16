@@ -75,6 +75,11 @@ const (
 	MaxJobTimeout = time.Hour
 	// MaxJobRetries is the maximum number of retries of a job.
 	MaxJobRetries = 5
+	// MinRequestTimeout is the minimum request timeout of an application. It
+	// matches the default of the ingress controller.
+	MinRequestTimeout = time.Minute
+	// MaxRequestTimeout is the maximum request timeout of an application.
+	MaxRequestTimeout = 30 * time.Minute
 	// ReleaseProcessStatusReplicaFailure is added in a Release when for the
 	// collection of underlying resources (Deployment, Service, Ingress, Secret,
 	// etc), one of its pods fails to be created or deleted.
@@ -342,6 +347,15 @@ type Config struct {
 	// +listType:="set"
 	// +kubebuilder:validation:MaxItems=50
 	AllowedCIDRs []meta.IPv4CIDR `json:"allowedCIDRs,omitempty"`
+	// RequestTimeout is how long the public URLs of the application wait for
+	// the application to send data before the request is aborted. If unset,
+	// the platform default of 60s applies. The minimum is 60s and the
+	// maximum is 30m. A change creates a new release.
+	// +optional
+	// +nullable
+	// +kubebuilder:validation:Type=string
+	// +kubebuilder:validation:Format=duration
+	RequestTimeout *metav1.Duration `json:"requestTimeout,omitempty"`
 }
 
 // ApplicationSize defines the size of an application and the resources that
@@ -877,6 +891,10 @@ type FieldOriginConfig struct {
 	// AllowedCIDRs restricts access to the public URLs of the application.
 	// +optional
 	AllowedCIDRs *OriginIPv4CIDRList `json:"allowedCIDRs,omitempty"`
+	// RequestTimeout is how long the public URLs of the application wait for
+	// the application to send data.
+	// +optional
+	RequestTimeout *OriginDuration `json:"requestTimeout,omitempty"`
 }
 type OriginApplicationSize struct {
 	// +optional
@@ -915,6 +933,12 @@ type OriginScheduledJob struct {
 // one.
 type OriginIPv4CIDRList struct {
 	Value  []meta.IPv4CIDR `json:"value"`
+	Origin ConfigOrigin    `json:"origin"`
+}
+type OriginDuration struct {
+	// +kubebuilder:validation:Type=string
+	// +kubebuilder:validation:Format=duration
+	Value  metav1.Duration `json:"value"`
 	Origin ConfigOrigin    `json:"origin"`
 }
 
