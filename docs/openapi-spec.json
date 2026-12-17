@@ -8934,6 +8934,28 @@
                     },
                     "type": "array"
                   },
+                  "timeoutClient": {
+                    "description": "TimeoutClient is how long the controller waits for data from the\nclient, e.g. during slow uploads. It applies to every Ingress this\ncontroller serves. Defaults to 60s, the maximum is 30m.",
+                    "pattern": "^[0-9]+(ms|s|m|h)$",
+                    "type": "string",
+                    "x-kubernetes-validations": [
+                      {
+                        "message": "timeoutClient must be greater than 0s and at most 30m",
+                        "rule": "duration(self) \u003e duration('0s') \u0026\u0026 duration(self) \u003c= duration('30m')"
+                      }
+                    ]
+                  },
+                  "timeoutServer": {
+                    "description": "TimeoutServer is how long the controller waits for data from the\nbackend, e.g. for slow responses. It applies to every Ingress this\ncontroller serves, unless an Ingress sets the\n\"haproxy-ingress.github.io/timeout-server\" annotation. Defaults to 60s,\nthe maximum is 30m.",
+                    "pattern": "^[0-9]+(ms|s|m|h)$",
+                    "type": "string",
+                    "x-kubernetes-validations": [
+                      {
+                        "message": "timeoutServer must be greater than 0s and at most 30m",
+                        "rule": "duration(self) \u003e duration('0s') \u0026\u0026 duration(self) \u003c= duration('30m')"
+                      }
+                    ]
+                  },
                   "tlsProtocols": {
                     "description": "TLSProtocols to use.",
                     "items": {
