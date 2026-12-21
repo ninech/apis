@@ -281,6 +281,21 @@ spec:
                         - origin
                         - value
                         type: object
+                      requestTimeout:
+                        description: |-
+                          RequestTimeout is how long the public URLs of the application wait for
+                          the application to send data.
+                        properties:
+                          origin:
+                            description: ConfigOrigin describes the origin of a config
+                            type: string
+                          value:
+                            format: duration
+                            type: string
+                        required:
+                        - origin
+                        - value
+                        type: object
                       scheduledJobs:
                         items:
                           properties:
