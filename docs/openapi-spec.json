@@ -15992,7 +15992,8 @@
                           "description": "Role that this permission will be assigned.",
                           "enum": [
                             "reader",
-                            "writer"
+                            "writer",
+                            "backup"
                           ],
                           "type": "string"
                         },

@@ -173,6 +173,7 @@ spec:
                           enum:
                           - reader
                           - writer
+                          - backup
                           type: string
                         userRefs:
                           description: BucketUserRefs references users that will receive

@@ -14,6 +14,11 @@ const (
 	BucketRoleReader BucketRole = "reader"
 	// BucketRoleWriter allows reads and writes on all objects in a Bucket.
 	BucketRoleWriter BucketRole = "writer"
+	// BucketRoleBackup allows reads and writes on all objects in a Bucket,
+	// but not deletes. Combined with object versioning, this allows a
+	// backup target that cannot be deleted even if the credentials
+	// writing to it are compromised.
+	BucketRoleBackup BucketRole = "backup"
 	// BucketUserLocationDefault represents the default BucketUser location
 	// if no explicit version was specified.
 	BucketUserLocationDefault = meta.LocationNineCZ42
@@ -251,7 +256,7 @@ var (
 )
 
 // BucketRole defines what kind of access is possible.
-// +kubebuilder:validation:Enum=reader;writer
+// +kubebuilder:validation:Enum=reader;writer;backup
 type BucketRole string
 
 // Bucket is an object storage bucket. It's used to group objects, defines
